@@ -738,6 +738,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .clock{flex:none;color:var(--txt-dim);font-size:13px;font-family:var(--font-data);
     min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:flex-end}
   /* Karte „Über dir“: Countdown groß, Flug rechts daneben */
+  /* Wetter des nächsten Linienflughafens, eine Zeile über „Über dir“ */
+  .wxline{display:flex;align-items:center;gap:7px;width:100%;min-height:44px;padding:0 12px;margin:0 0 8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--txt);
+    font:inherit;text-align:left;cursor:pointer}
+  .wxline[hidden]{display:none}
+  .wxline:hover{border-color:#3a4552}
+  .wxline .wx-icao{font-family:var(--font-data);font-weight:600;font-size:13px;color:var(--txt-hi);flex:none}
+  .wxline .wx-name{font-size:14px;color:var(--txt-dim);min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wxline .wx-data{font-family:var(--font-data);font-size:11.5px;color:var(--txt);flex:none;white-space:nowrap}
+  .wxline .wx-cat{font-family:var(--font-data);font-size:11px;font-weight:600;flex:none;padding:3px 6px;
+    border:1px solid var(--line);border-radius:3px;color:var(--txt-dim)}
+  .wxline .wx-cat.alert{border-color:var(--warn);color:var(--warn)}
+  .wxline.old .wx-data{color:var(--txt-dim)}
   .ovcard{display:flex;align-items:stretch;gap:12px;padding:12px 14px;margin:0 0 10px;
     background:var(--surface);border:1px solid var(--line);border-radius:8px}
   .ovcard[hidden]{display:none}
@@ -988,6 +1001,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </button>
   </div>
 
+  <button class="wxline" id="wxLine" hidden>
+    <span class="wx-icao" id="wxIcao"></span><span class="wx-name" id="wxName"></span>
+    <span class="wx-data" id="wxData"></span><span class="wx-cat" id="wxCat" hidden></span>
+  </button>
+
   <div class="ovcard" id="ovCard" hidden>
     <div class="ov-when"><span class="ov-lbl" id="ovLbl"></span><span class="ov-time" id="ovTime"></span></div>
     <div class="ov-info"><span class="ov-cs" id="ovCs"></span><span class="ov-sub" id="ovSub"></span><span class="ov-data" id="ovData"></span></div>
@@ -1078,10 +1096,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <span>Hintergrundkarte</span>
     <span class="sw" id="swMap" role="switch" aria-checked="false" tabindex="0"></span>
   </div>
-  <div class="toggle toggle-next" id="toggleMetar">
-    <span>Flughafenwetter</span>
-    <span class="sw" id="swMetar" role="switch" aria-checked="false" tabindex="0"></span>
-  </div>
       <div id="setExtra"></div>
       <div id="ownerSlot" hidden></div>
     </div>
@@ -1106,13 +1120,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 <script>
 /* ============ Konfiguration ============ */
-const APP_VERSION = "3.7";   // bei jeder Auslieferung erhöhen
+const APP_VERSION = "3.8";   // bei jeder Auslieferung erhöhen
 const BASE = "https://api.adsb-radar.de";
 const LS = {
   get:(k,d)=>{try{const v=localStorage.getItem("asl_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set:(k,v)=>{try{localStorage.setItem("asl_"+k,JSON.stringify(v))}catch(e){}}
 };
-try{ localStorage.removeItem("asl_mil"); }catch(e){}  // Altlast des entfernten Militär-Schalters
+try{ localStorage.removeItem("asl_mil"); localStorage.removeItem("asl_metar"); }catch(e){}  // Altlasten entfernter Schalter
 
 /* ============ Sprache (Deutsch / Englisch) ============ */
 // Deutsch, wenn das Gerät Deutsch als bevorzugte Sprache meldet, sonst Englisch.
@@ -1173,7 +1187,7 @@ const TXT = {
     searchPh:"Callsign suchen, auch weltweit", rangeLbl:"Umkreis in NM",
     tabRadar:"Radar", tabList:"Liste", viewAria:"Ansicht", settings:"Einstellungen", display:"Anzeige",
     ovIn:"Über dir in", ovNone:"Über dir", routeTo:(a,b)=>`${a} nach ${b}`, nmUnit:"NM", ovHigh:"hoch",
-    tLabels:"Alle Flugzeuge beschriften", tMap:"Hintergrundkarte", tMetar:"Flughafenwetter",
+    tLabels:"Alle Flugzeuge beschriften", tMap:"Hintergrundkarte", wxAria:(icao,name)=>`Flughafenwetter ${icao} ${name}, Details öffnen`,
     lhCs:"Flug", lhAl:"Fluglinie", lhRt:"Route", lhFl:"Höhe", lhNm:"NM", lhKt:"kt",
     listEmpty:"Gerade keine Flugzeuge im Umkreis.", listMatchEmpty:"Kein Treffer im Umkreis.",
     help:"Hilfe", legal:"Impressum & Datenschutz", close:"Schließen", photoAlt:"Foto des Flugzeugs"
@@ -1227,7 +1241,7 @@ const TXT = {
     searchPh:"Search callsign, worldwide", rangeLbl:"Radius in NM",
     tabRadar:"Radar", tabList:"List", viewAria:"View", settings:"Settings", display:"Display",
     ovIn:"Overhead in", ovNone:"Overhead", routeTo:(a,b)=>`${a} to ${b}`, nmUnit:"NM", ovHigh:"up",
-    tLabels:"Label all aircraft", tMap:"Background map", tMetar:"Airport weather",
+    tLabels:"Label all aircraft", tMap:"Background map", wxAria:(icao,name)=>`Airport weather ${icao} ${name}, open details`,
     lhCs:"Flight", lhAl:"Airline", lhRt:"Route", lhFl:"Alt", lhNm:"NM", lhKt:"kt",
     listEmpty:"No aircraft nearby right now.", listMatchEmpty:"No match nearby.",
     help:"Help", legal:"Legal notice & privacy", close:"Close", photoAlt:"Photo of the aircraft"
@@ -1255,7 +1269,6 @@ const TXT = {
   el("settingsClose").setAttribute("aria-label",TXT.close); el("setDisplay").textContent=TXT.display;
   el("toggleLabels").firstElementChild.textContent=TXT.tLabels;
   el("toggleMap").firstElementChild.textContent=TXT.tMap;
-  el("toggleMetar").firstElementChild.textContent=TXT.tMetar;
   for(const k of ["lhCs","lhAl","lhRt","lhFl","lhNm","lhKt"]) el(k).textContent=TXT[k];
   const links=document.querySelectorAll("nav.foot a");
   links[0].textContent=TXT.help;  links[0].href=HELP_PAGE;
@@ -1299,7 +1312,6 @@ let state = {
   radius: normRadius(LS.get("radius",40)),
   labels: LS.get("labels",true),
   bgmap:  LS.get("bgmap",true),
-  metar:  LS.get("metar",false),
   selectedApt: null,                  // ICAO des Flughafens, dessen Wetter im Sheet steht
   center: null,                       // {lat,lon} Mitte des Radars (eigener Standort oder verfolgtes Flugzeug)
   gpsPos: null,                       // {lat,lon} eigener Standort
@@ -1506,7 +1518,7 @@ function drawPlaces(c,R,toXY,staticBoxes,dynamicBoxes,hdg){
 /* ============ Radar-Rendering ============ */
 const canvas = $("radar");
 const ctx = canvas.getContext("2d");
-let cssSize=0, dotHits=[], aptHits=[], drawPending=false;
+let cssSize=0, dotHits=[], drawPending=false;
 
 function sizeCanvas(){
   const dpr=window.devicePixelRatio||1;
@@ -1533,7 +1545,7 @@ function matchesQuery(a){
 function drawRadar(){
   const S=cssSize, c=S/2, R=S*0.45;
   ctx.clearRect(0,0,S,S);
-  dotHits=[]; aptHits=[];
+  dotHits=[];
   const font=getComputedStyle(document.documentElement).getPropertyValue("--font-data").trim()
     || getComputedStyle(document.body).fontFamily;
   // Kompass (Owner): Richtungen drehen um die Blickrichtung, die Karte dreht mit, Texte bleiben aufrecht
@@ -1597,7 +1609,6 @@ function drawRadar(){
     if(md<=state.radius) drawMe(mx,my);
   }
 
-  if(state.metar) drawAirports(c,R,toXY,font);
 
   for(const t of targets){
     const a=t.a;
@@ -2627,23 +2638,26 @@ function closeSheet(){
 // Daten vom eigenen Server (/metar), der beim Aviation Weather Center (NOAA) abfragt.
 // Der Server liefert nur Stationen mit aktueller Meldung: angezeigt werden also
 // ausschließlich Flughäfen, die tatsächlich ein METAR senden.
+// Angezeigt wird nur das Wetter des Linienflughafens, der der Radarmitte am nächsten liegt,
+// als Zeile über „Über dir“; höchstens METAR_MAX_NM entfernt, sonst bleibt die Zeile weg.
 const METAR_REFRESH_MS=10*60*1000;   // Meldungen erscheinen meist halbstündlich
 const METAR_RETRY_MS=15000;          // Mindestabstand zwischen zwei Abrufen (auch nach Fehlern)
-const metarData={stations:[], center:null, radius:null, ts:0, busy:false, lastTry:0};
+const METAR_MAX_NM=100;              // Suchkreis um die Radarmitte
+const metarData={stations:[], schedKnown:false, center:null, radius:null, ts:0, busy:false, lastTry:0};
 
 function maybeFetchMetar(force){
-  if(!state.metar || !state.center || metarData.busy) return;
+  if(!state.center || state.track || metarData.busy) return;
   const now=Date.now();
   if(!force && now-metarData.lastTry<METAR_RETRY_MS) return;
   const m=metarData;
-  const moved=!m.center || haversineNm(m.center.lat,m.center.lon,state.center.lat,state.center.lon)>Math.max(3,state.radius*0.25);
-  if(!force && !moved && m.radius===state.radius && now-m.ts<METAR_REFRESH_MS) return;
+  const moved=!m.center || haversineNm(m.center.lat,m.center.lon,state.center.lat,state.center.lon)>10;
+  if(!force && !moved && now-m.ts<METAR_REFRESH_MS) return;
   fetchMetar();
 }
 async function fetchMetar(){
   const c=state.center; if(!c) return;
   metarData.busy=true; metarData.lastTry=Date.now();
-  const radius=state.radius;
+  const radius=METAR_MAX_NM;
   try{
     // Koordinaten auf 2 Nachkommastellen (ca. 1 km); der Server rundet für die Wetterquelle gröber
     const r=await fetchTimeout(`${BASE}/metar?lat=${c.lat.toFixed(2)}&lon=${c.lon.toFixed(2)}&radius=${radius}`,10000);
@@ -2653,7 +2667,9 @@ async function fetchMetar(){
     metarData.stations=j.stations
       .filter(st=>st && typeof st.icao==="string" && typeof st.lat==="number" && typeof st.lon==="number")
       .map(st=>({...st, d:decodeMetar(st)}));
+    metarData.schedKnown=j.schedKnown===true;
     metarData.center={...c}; metarData.radius=radius; metarData.ts=Date.now();
+    renderWxLine();
     // Offene Kachel mit dem neuen Stand auffrischen
     if(state.selectedApt && $("sheet").classList.contains("open")){
       const st=metarData.stations.find(s=>s.icao===state.selectedApt);
@@ -2666,6 +2682,41 @@ async function fetchMetar(){
     metarData.busy=false;
   }
 }
+
+// Nächster Linienflughafen mit Meldung (ohne Liste der Linienflughäfen: nächste Station überhaupt)
+function nearestAirport(){
+  const c=state.center; if(!c || state.track) return null;
+  let best=null, bd=METAR_MAX_NM;
+  for(const st of metarData.stations){
+    if(metarData.schedKnown && !st.sched) continue;
+    const d=haversineNm(c.lat,c.lon,st.lat,st.lon);
+    if(d<=bd){ bd=d; best=st; }
+  }
+  return best;
+}
+const aptShortName = st => (st.name||"").split(",")[0].replace(/\s+(Arpt|Airport|Intl|Int'l)\b\.?/gi,"").trim();
+let wxLineSt=null;
+function renderWxLine(){
+  const el=$("wxLine"), st=nearestAirport();
+  wxLineSt=st;
+  if(!st){ el.hidden=true; return; }
+  const d=st.d;
+  let wind="–";
+  if(d.wspd===0 && d.wgst==null) wind=TXT.calm;
+  else if(d.wspd!=null) wind=`${d.wdir==="VRB"?"VRB":(d.wdir!=null?String(Math.round(d.wdir)).padStart(3,"0")+"°":"")} ${Math.round(d.wspd)}${d.wgst?"G"+Math.round(d.wgst):""} kt`.trim();
+  const parts=[wind, visText(d.visM), d.temp!=null?`${Math.round(d.temp)} °C`:null].filter(Boolean);
+  const name=aptShortName(st);
+  $("wxIcao").textContent=st.icao;
+  $("wxName").textContent=name.split("/")[0].trim();   // „Basel/Mulhouse“ -> „Basel“: die Zeile ist schmal
+  $("wxData").textContent=parts.join(" · ");
+  const cat=$("wxCat");
+  cat.hidden=!d.cat; cat.textContent=d.cat||"";
+  cat.classList.toggle("alert", !!d.alert);
+  el.classList.toggle("old", st.obsTime!=null && Date.now()-st.obsTime>75*60000);
+  el.setAttribute("aria-label", TXT.wxAria(st.icao,name));
+  el.hidden=false;
+}
+$("wxLine").addEventListener("click",()=>{ if(wxLineSt) openAirportSheet(wxLineSt); });
 
 // ---- Dekodierung ----
 const WX = {
@@ -2776,33 +2827,6 @@ function decodeMetar(st){
   d.hazard=d.cb || d.wx.some(w=>w.hazard);
   d.alert=d.hazard || d.cat==="IFR" || d.cat==="LIFR";
   return d;
-}
-
-// ---- Radar: Flughäfen als kleine offene Kreise, Signalfarbe bei Gewitter oder IFR ----
-function drawAirports(c,R,toXY,font){
-  const boxes=[];
-  const list=[...metarData.stations].sort((a,b)=>(a.icao===state.selectedApt)-(b.icao===state.selectedApt));
-  for(const st of list){
-    const [x,y,dist]=toXY(st.lat,st.lon);
-    if(dist>state.radius) continue;
-    const sel=st.icao===state.selectedApt;
-    const col=sel ? COL.sel : st.d.alert ? COL.warn : `rgba(${COL.dimRgb.join(",")},.9)`;
-    ctx.strokeStyle=col; ctx.lineWidth=sel?2:1.4;
-    ctx.beginPath(); ctx.arc(x,y,sel?5.5:4.5,0,Math.PI*2); ctx.stroke();
-    if(st.d.hazard){                        // Gewitter/CB: zusätzlicher Punkt in der Mitte
-      ctx.fillStyle=COL.warn; ctx.beginPath(); ctx.arc(x,y,1.6,0,Math.PI*2); ctx.fill();
-    }
-    ctx.font=`${sel?600:400} 11px ${font}`;
-    const w=ctx.measureText(st.icao).width, bx=x+8, by=y-7, box=[bx,by,w,13];
-    const free=!boxes.some(o=>bx<o[0]+o[2]+4 && bx+w+4>o[0] && by<o[1]+o[3]+2 && by+13+2>o[1]);
-    if(free && (sel || Math.hypot(x-c,y-c)+w<R)){
-      boxes.push(box);
-      ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.lineJoin="round";
-      ctx.lineWidth=3; ctx.strokeStyle=COL.bg; ctx.strokeText(st.icao,bx,y);
-      ctx.fillStyle=col; ctx.fillText(st.icao,bx,y);
-    }
-    aptHits.push({x,y,st});
-  }
 }
 
 // ---- Kachel ----
@@ -2920,14 +2944,7 @@ canvas.addEventListener("click",ev=>{
     const d=Math.hypot(h.x-x,h.y-y);
     if(d<20 && d<bd){ bd=d; best=h; }
   }
-  if(best){ openSheet(best.a,best.dist,best.brg); return; }
-  // Kein Flugzeug getroffen: nächster Flughafen mit Wetter
-  let apt=null, ad=1e9;
-  for(const h of aptHits){
-    const d=Math.hypot(h.x-x,h.y-y);
-    if(d<18 && d<ad){ ad=d; apt=h; }
-  }
-  if(apt) openAirportSheet(apt.st);
+  if(best) openSheet(best.a,best.dist,best.brg);
 });
 
 /* ============ UI-Verdrahtung ============ */
@@ -3005,10 +3022,6 @@ function bindToggle(rowId,swId,key,onChange){
 }
 bindToggle("toggleLabels","swLabels","labels");
 bindToggle("toggleMap","swMap","bgmap",()=>{ applyBgMapVisibility(); updateBgMap(true); });
-bindToggle("toggleMetar","swMetar","metar",()=>{
-  if(state.metar) maybeFetchMetar(true);
-  else if(state.selectedApt) closeSheet();
-});
 
 /* ============ Hintergrundkarte (Esri Dark Gray, maßstabsgleich zu den Ringen) ============ */
 let bgMap=null, bgMapCenter=null, bgMapRadius=null, bgBase=null, bgScrim=null;
@@ -3097,7 +3110,7 @@ updateStatus();
 requestDraw();
 loadNames();                   // Airline-Namen für die Liste
 startGps();                    // GPS ist der einzige Modus
-setInterval(()=>{ fetchData(); updateStatus(); maybeFetchMetar(); }, 2000);  // Datenabruf, Statuszeile aktuell halten
+setInterval(()=>{ fetchData(); updateStatus(); maybeFetchMetar(); renderWxLine(); }, 2000);  // Datenabruf, Statuszeile aktuell halten
 // Bewegung auf dem Radar: zweimal pro Sekunde neu zeichnen (hochgerechnete Positionen), nur bei sichtbarer Seite
 setInterval(()=>{
   if(document.hidden || !state.center) return;

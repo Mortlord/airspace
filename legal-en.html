@@ -91,6 +91,7 @@
     <li><a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>): place names on the radar, delivered as a file by the app itself</li>
     <li><a href="https://www.planespotters.net" target="_blank" rel="noopener">Planespotters.net</a>: aircraft photos, each credited with the photographer’s name</li>
     <li><a href="https://aviationweather.gov" target="_blank" rel="noopener">Aviation Weather Center</a> (NOAA, USA): airport weather reports (METAR)</li>
+    <li><a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> (public domain): airport locations and whether they have scheduled flights</li>
     <li><a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>: background map (Dark Gray Canvas; map data Esri, HERE, Garmin, © OpenStreetMap contributors) and satellite images in the detail view (World Imagery; Esri, Maxar, Earthstar Geographics)</li>
   </ul>
 
@@ -122,7 +123,7 @@
   <p>If the search does not find a callsign within the selected radius, the app asks the operator’s server for that callsign. The server looks it up at adsb.fi, or alternatively at adsb.lol. Only the callsign searched for is transmitted, not your location. While you are tracking an aircraft, the app repeats this request about every two seconds and does not request any aircraft around your location. The legal basis is the legitimate interest in operating the app (Art. 6(1)(f) GDPR).</p>
 
   <h3>Airport weather (METAR)</h3>
-  <p>If the “Airport weather” switch in the settings is on, the app requests the weather reports of the airports within the selected radius from the operator’s server. Your coordinates, rounded to about 1 km, and the radius are transmitted. The server rounds the position further to about 25 km and queries the Aviation Weather Center of the US weather service NOAA with this coarse area. Neither your IP address nor your exact location is passed on, because the request comes from the server and not from your device. The server caches the results for up to ten minutes, without any link to individual users. The legal basis is the legitimate interest in operating the app (Art. 6(1)(f) GDPR).</p>
+  <p>To show the weather at the nearest airport with scheduled flights, the app requests the weather reports of the airports within 100 NM of the radar centre from the operator’s server, which is usually your location. The coordinates of this centre, rounded to about 1 km, and the radius are transmitted. The request is repeated at most every ten minutes or when the centre moves by more than 10 NM. The server rounds the position further to about 25 km and queries the Aviation Weather Center of the US weather service NOAA with this coarse area. Neither your IP address nor your exact location is passed on, because the request comes from the server and not from your device. The server caches the results for up to ten minutes, without any link to individual users. The legal basis is the legitimate interest in operating the app (Art. 6(1)(f) GDPR).</p>
 
   <h3>Maps (Esri)</h3>
   <p>The maps are provided by Environmental Systems Research Institute, Inc. (Esri), Redlands, USA. Your browser loads the map tiles directly from Esri. For technical reasons, Esri receives your IP address and the map section displayed:</p>
@@ -136,7 +137,7 @@
   <p>If a selected aircraft has a known registration, your browser asks Planespotters.net directly for a photo and loads it from there. Planespotters receives your IP address and the aircraft’s registration. The legal basis is the legitimate interest in a clear presentation (Art. 6(1)(f) GDPR). More information: <a href="https://www.planespotters.net/legal/privacypolicy/de" target="_blank" rel="noopener">Planespotters.net privacy policy</a>.</p>
 
   <h3>Settings in your browser</h3>
-  <p>The app stores the selected radius, the view (radar or list) and the settings for labels, background map and airport weather in your browser’s local storage (localStorage). This information does not leave your device. You can delete it at any time via your browser settings. Storage is necessary for the function you requested (§ 25(2) no. 2 TDDDG).</p>
+  <p>The app stores the selected radius, the view (radar or list) and the settings for labels and background map in your browser’s local storage (localStorage). This information does not leave your device. You can delete it at any time via your browser settings. Storage is necessary for the function you requested (§ 25(2) no. 2 TDDDG).</p>
 
   <h3>Usage measurement</h3>
   <p>To estimate approximate usage, the operator’s server counts distinct visitors within a day. The IP address is not stored for this. From it, the server creates a non-reversible hash value using a random value generated anew each day; the hash is deleted after 24 hours. The random value is kept only in memory and never stored, so once the day has changed a hash can no longer be linked to any IP address. The legal basis is the legitimate interest in data-minimising usage measurement (Art. 6(1)(f) GDPR).</p>
@@ -151,7 +152,7 @@
   <p>You can also lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The competent authority is the <a href="https://www.baden-wuerttemberg.datenschutz.de" target="_blank" rel="noopener">State Commissioner for Data Protection and Freedom of Information of Baden-Württemberg</a>.</p>
 
   <footer>
-    <span>Last updated: November 2026</span>
+    <span>Last updated: December 2026</span>
     <a href="help-en.html">Help</a>
     <a href="index.html">To the radar</a>
   </footer>

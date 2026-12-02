@@ -107,7 +107,7 @@
   <p>Routenangaben stammen aus Datenbanken, die einem Callsign eine Strecke zuordnen. Gerade Charter-Airlines verwenden Callsigns aber für wechselnde Strecken, sodass die Datenbank veraltet sein kann. Die App prüft deshalb, ob das Flugzeug überhaupt in der Nähe der genannten Strecke fliegt. Passt es nicht, steht dort „Route unklar“ statt einer falschen Route.</p>
 
   <h2 id="ueberflug">Was gleich über dich hinwegfliegt</h2>
-  <p>Ganz oben zeigt die Karte „Über dir“, welches Flugzeug in den nächsten drei Minuten am nächsten an dir vorbeikommt:</p>
+  <p>Oben zeigt die Karte „Über dir“, welches Flugzeug in den nächsten drei Minuten am nächsten an dir vorbeikommt:</p>
   <ul>
     <li>links groß die Zeit bis zum Moment, in dem das Flugzeug dir am nächsten ist, in Schritten von fünf Sekunden. Ist es so weit, steht dort „jetzt“.</li>
     <li>rechts das Callsign, darunter Fluglinie und Route, sofern bekannt. Passen die Städtenamen nicht in die Zeile, stehen dort die Flughafencodes.</li>
@@ -123,20 +123,10 @@
   <p class="note">Die Höhe deines Standorts nimmt die App aus dem GPS, wenn das Gerät sie genau genug kennt, sonst geht sie von Meereshöhe aus. Bei tief fliegenden Flugzeugen kann der Winkel dann etwas zu groß sein. Während du ein Flugzeug weltweit verfolgst, ist die Vorhersage ausgeschaltet.</p>
 
   <h2 id="wetter">Flughafenwetter</h2>
-  <p>Mit dem Schalter „Flughafenwetter“ in den Einstellungen zeigt das Radar die Flughäfen im Umkreis, die eine aktuelle Wettermeldung senden. Diese Meldungen heißen METAR, entstehen meist alle halbe Stunde und gelten für den Flughafen selbst, nicht für die ganze Umgebung. Kleinere Flugplätze ohne eigene Meldung erscheinen deshalb nicht.</p>
+  <p>Über der Karte „Über dir“ steht in einer Zeile das Wetter des nächstgelegenen Flughafens mit Linienverkehr, gemessen von der Mitte des Radars aus und höchstens 100 NM entfernt; für Freiburg ist das Basel-Mulhouse. Die Zeile zeigt die vierstellige ICAO-Kennung, den Ort, Wind, Sicht, Temperatur und die Flugkategorie. Ist die Kategorie IFR oder LIFR oder meldet der Flughafen gefährliches Wetter wie Gewitter, ist sie orange umrandet. Liegt kein solcher Flughafen mit aktueller Meldung in der Nähe, fehlt die Zeile.</p>
+  <p>Diese Meldungen heißen METAR, entstehen meist alle halbe Stunde und gelten für den Flughafen selbst, nicht für die ganze Umgebung. Kleine Flugplätze ohne Linienverkehr berücksichtigt die App nicht, auch wenn sie eine Meldung senden.</p>
 
-  <div class="legend">
-    <svg width="64" height="28" viewBox="0 0 64 28" aria-hidden="true"><circle cx="20" cy="14" r="4.5" fill="none" stroke="#97a2af" stroke-width="1.4"/><text x="28" y="18" font-size="11" fill="#97a2af" font-family="inherit">EDSB</text></svg>
-    <span>Ein Flughafen mit Wettermeldung und seiner vierstelligen ICAO-Kennung.</span>
-
-    <svg width="64" height="28" viewBox="0 0 64 28" aria-hidden="true"><circle cx="20" cy="14" r="4.5" fill="none" stroke="#d98a3d" stroke-width="1.4"/></svg>
-    <span>Eingeschränkte Sicht oder tiefe Wolken, sodass dort nach Instrumentenflugregeln geflogen wird (IFR oder LIFR).</span>
-
-    <svg width="64" height="28" viewBox="0 0 64 28" aria-hidden="true"><circle cx="20" cy="14" r="4.5" fill="none" stroke="#d98a3d" stroke-width="1.4"/><circle cx="20" cy="14" r="1.6" fill="#d98a3d"/></svg>
-    <span>Gewitter, Gewitterwolken oder anderes gefährliches Wetter, etwa Hagel oder gefrierender Regen. Solche Bereiche umfliegen Flugzeuge meist.</span>
-  </div>
-
-  <p>Tippe auf einen Flughafen, um seine Wetterkachel zu öffnen. Liegen ein Flugzeug und ein Flughafen dicht beieinander, öffnet sich immer das Flugzeug. Die Kachel zeigt:</p>
+  <p>Tippe auf die Zeile, um die Wetterkachel zu öffnen. Sie zeigt:</p>
   <ul>
     <li>Wind: Stärke in Knoten und Richtung, aus der er weht; der Pfeil zeigt, wohin er weht. Böen und schwankende Richtungen stehen darunter.</li>
     <li>Sicht: „10 km+“ bedeutet 10 Kilometer oder mehr. CAVOK heißt, dass Sicht, Wolken und Wetter keine Einschränkung bedeuten.</li>
@@ -149,7 +139,7 @@
   <p>Die Zeiten stehen in UTC, der Weltzeit der Luftfahrt; in Deutschland ist es im Sommer zwei Stunden, im Winter eine Stunde später. Ist eine Meldung älter als 75 Minuten, steht der Hinweis „möglicherweise veraltet“ dabei. Ganz unten findest du die Meldung im Original.</p>
 
   <h2 id="bedienung">Suche, Umkreis und Einstellungen</h2>
-  <p>Unter dem Radar liegt eine Leiste mit Knöpfen. Links wählst du den Umkreis zwischen 10 und 160 NM. Kleine Werte eignen sich, um Flugzeuge über dir zu erkennen, große Werte zeigen den Verkehr einer ganzen Region. Rechts öffnet die Lupe das Suchfeld, das Zahnrad die Einstellungen mit Hintergrundkarte, Flughafenwetter und Beschriftung.</p>
+  <p>Unter dem Radar liegt eine Leiste mit Knöpfen. Links wählst du den Umkreis zwischen 10 und 160 NM. Kleine Werte eignen sich, um Flugzeuge über dir zu erkennen, große Werte zeigen den Verkehr einer ganzen Region. Rechts öffnet die Lupe das Suchfeld, das Zahnrad die Einstellungen mit Hintergrundkarte und Beschriftung.</p>
   <p>Das Suchfeld filtert nach Callsign oder Hex-Kennung. Es genügt ein Teil, z. B. „EZY“ für alle easyJet-Flüge. Treffer bleiben hell, alle anderen Flugzeuge werden gedimmt. In der Liste steht das Suchfeld immer über den Flugzeugen.</p>
   <h3 id="weltweit">Flugzeuge weltweit finden</h3>
   <p>Gibt es im Umkreis keinen Treffer, sucht die App nach dem Drücken von <kbd>Enter</kbd> bzw. „Suchen“ auf der Tastatur weltweit. Dafür braucht es das vollständige Callsign oder die Flugnummer; Teile genügen hier nicht.</p>
