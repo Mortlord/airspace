@@ -2,7 +2,7 @@
 
 Ein Flugradar für den Browser, das die Flugzeuge rund um den eigenen Standort zeigt. Teil des Projekts [adsb-radar.de](https://adsb-radar.de). Läuft als Web-App und lässt sich auf dem Smartphone wie eine App auf den Startbildschirm legen.
 
-Aktuelle Version: **3.7** (steht unten rechts in der App).
+Aktuelle Version: **3.9** (steht unten rechts in der App).
 
 ## Funktionen
 
@@ -14,8 +14,8 @@ Aktuelle Version: **3.7** (steht unten rechts in der App).
 - **Weltweite Verfolgung:** Liegt ein vollständiges Callsign oder eine Flugnummer (VN10 wird zu HVN10) nicht im Umkreis, springt das Radar zum Flugzeug und folgt ihm; ein Button führt zurück zum eigenen Standort.
 - **Umkreis** 10, 20, 40, 80 oder 160 NM, wählbar in der Werkzeugleiste unter dem Radar.
 - **Detailansicht** beim Antippen: Satellitenbild (Esri World Imagery), das dem Flugzeug folgt, mit eigenem Symbol je ADS-B-Emitterkategorie, Foto von Planespotters mit Nennung der Fotografin oder des Fotografen, Route, Muster, Kennzeichen, Höhe, Geschwindigkeit, Flugrichtung und Richtung von dir aus als Himmelsrichtung mit Gradzahl.
-- **Flughafenwetter (METAR):** Flughäfen mit aktueller Wettermeldung als Punkte im Radar, mit deutscher und englischer Übersetzung der Meldung.
-- **Einstellungen** hinter dem Zahnrad: Hintergrundkarte, Flughafenwetter, Beschriftung aller Flugzeuge.
+- **Flughafenwetter (METAR):** eine Zeile über „Über dir“ mit dem Wetter des nächstgelegenen Flughafens mit Linienverkehr (von der Radarmitte aus, höchstens 100 NM); Antippen öffnet die Wetterkachel mit deutscher und englischer Übersetzung der Meldung. Ob ein Flughafen Linienverkehr hat, weiß der Server aus OurAirports (`scheduled_service`).
+- **Einstellungen** hinter dem Zahnrad: Hintergrundkarte, Beschriftung aller Flugzeuge.
 - **Robuste Datenabfrage:** Bei Netzaussetzern bleiben die letzten gültigen Daten stehen; fehlgeschlagene Kartenkacheln werden einmal neu angefordert.
 - **Deutsch und Englisch**, automatisch nach Browsersprache, inklusive Hilfe sowie Impressum und Datenschutz.
 
@@ -86,11 +86,11 @@ Für einen anderen Flughafen den ICAO-Code in der Abfrage und das Objekt `AP` am
 Am Anfang des Skripts in `index.html`:
 
 ```js
-const APP_VERSION = "3.7";                    // bei jeder Auslieferung erhöhen
+const APP_VERSION = "3.9";                    // bei jeder Auslieferung erhöhen
 const BASE = "https://api.adsb-radar.de";     // Backend
 ```
 
-Im `localStorage` des Browsers (Präfix `asl_`) liegen Umkreis, Ansicht (Radar oder Liste) und die Schalter für Beschriftung, Hintergrundkarte und Flughafenwetter. Im Owner-Bereich zusätzlich der Owner-Code, die gewählte Datenquelle sowie die Schalter für 3D und Regenradar.
+Im `localStorage` des Browsers (Präfix `asl_`) liegen Umkreis, Ansicht (Radar oder Liste) und die Schalter für Beschriftung und Hintergrundkarte. Im Owner-Bereich zusätzlich der Owner-Code, die gewählte Datenquelle sowie die Schalter für 3D und Regenradar.
 
 ## Genutzte Backend-Endpoints
 
@@ -99,7 +99,7 @@ Im `localStorage` des Browsers (Präfix `asl_`) liegen Umkreis, Ansicht (Radar o
 | `GET /aircraft?lat=&lon=&radius=` | Flugzeuge im Umkreis, Abruf alle 2 Sekunden |
 | `GET /callsign?cs=` | Weltweite Suche und Verfolgung eines Callsigns oder einer IATA-Flugnummer (Zuordnung aus den VRS-Stammdaten), nur exakte Treffer mit Position |
 | `GET /route?callsign=&lat=&lon=&alt=&trk=&vr=` | Abflug- und Zielflughafen, serverseitig 14 Tage zwischengespeichert. Mit Position, Höhe, Kurs und Steigrate prüft der Server, ob die Route plausibel ist (Flughafenkoordinaten aus OurAirports): seitlicher Abstand zum Großkreis, Lage entlang der Strecke, Flugrichtung im Reiseflug sowie Höhe und Richtung nahe Start und Ziel. Bei unplausiblen Routen holt er eine Zweitmeinung von AeroDataBox, aber nur, wenn er das Flugzeug selbst in seinen Positionsdaten oder in denen des Heim-Pi hat (dann zählt seine Position, nicht die des Clients). Kennt keine Quelle eine Route, fragt er bei Airline-Flügen, die er selbst sieht, AeroDataBox als letzte Quelle (Tagesbudget per `ADB_FILL_DAILY_MAX`, Standard 30). Zuerst wird das monatliche RapidAPI-Kontingent genutzt, danach die Feeder-Credits (Tagesbudget per `ADB_CHECK_DAILY_MAX`, Standard 40); sonst zeigt die App „Route unklar“ |
-| `GET /metar?lat=&lon=&radius=` | Wettermeldungen der Flughäfen im Umkreis (Aviation Weather Center), Position auf etwa 1 km gerundet |
+| `GET /metar?lat=&lon=&radius=` | Wettermeldungen der Flughäfen im Umkreis (Aviation Weather Center), Position auf etwa 1 km gerundet; jede Station mit `sched` (Linienverkehr), dazu `schedKnown` |
 | `GET /airlines`, `GET /aircrafttypes` | Namen für Airline-Kürzel und Mustercodes |
 | `GET /feeder`, `GET /fixpoint` | Owner: Daten vom Heim-Pi bzw. um den Fixpunkt (mit Owner-Code) |
 | `GET /favorites`, `POST /update` | Owner: Favoriten lesen und speichern, Standort für die Alarme melden |

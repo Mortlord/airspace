@@ -750,7 +750,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .wxline .wx-cat{font-family:var(--font-data);font-size:11px;font-weight:600;flex:none;padding:3px 6px;
     border:1px solid var(--line);border-radius:3px;color:var(--txt-dim)}
   .wxline .wx-cat.alert{border-color:var(--warn);color:var(--warn)}
-  .wxline.old .wx-data{color:var(--txt-dim)}
+  .wxline.old .wx-data{color:var(--warn)}
   .ovcard{display:flex;align-items:stretch;gap:12px;padding:12px 14px;margin:0 0 10px;
     background:var(--surface);border:1px solid var(--line);border-radius:8px}
   .ovcard[hidden]{display:none}
@@ -1120,7 +1120,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 <script>
 /* ============ Konfiguration ============ */
-const APP_VERSION = "3.8";   // bei jeder Auslieferung erhöhen
+const APP_VERSION = "3.9";   // bei jeder Auslieferung erhöhen
 const BASE = "https://api.adsb-radar.de";
 const LS = {
   get:(k,d)=>{try{const v=localStorage.getItem("asl_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
@@ -1187,7 +1187,7 @@ const TXT = {
     searchPh:"Callsign suchen, auch weltweit", rangeLbl:"Umkreis in NM",
     tabRadar:"Radar", tabList:"Liste", viewAria:"Ansicht", settings:"Einstellungen", display:"Anzeige",
     ovIn:"Über dir in", ovNone:"Über dir", routeTo:(a,b)=>`${a} nach ${b}`, nmUnit:"NM", ovHigh:"hoch",
-    tLabels:"Alle Flugzeuge beschriften", tMap:"Hintergrundkarte", wxAria:(icao,name)=>`Flughafenwetter ${icao} ${name}, Details öffnen`,
+    tLabels:"Alle Flugzeuge beschriften", tMap:"Hintergrundkarte", wxAria:(icao,name)=>`Flughafenwetter ${icao} ${name}, Details öffnen`, wxAge:t=>`vor ${t} h`,
     lhCs:"Flug", lhAl:"Fluglinie", lhRt:"Route", lhFl:"Höhe", lhNm:"NM", lhKt:"kt",
     listEmpty:"Gerade keine Flugzeuge im Umkreis.", listMatchEmpty:"Kein Treffer im Umkreis.",
     help:"Hilfe", legal:"Impressum & Datenschutz", close:"Schließen", photoAlt:"Foto des Flugzeugs"
@@ -1241,7 +1241,7 @@ const TXT = {
     searchPh:"Search callsign, worldwide", rangeLbl:"Radius in NM",
     tabRadar:"Radar", tabList:"List", viewAria:"View", settings:"Settings", display:"Display",
     ovIn:"Overhead in", ovNone:"Overhead", routeTo:(a,b)=>`${a} to ${b}`, nmUnit:"NM", ovHigh:"up",
-    tLabels:"Label all aircraft", tMap:"Background map", wxAria:(icao,name)=>`Airport weather ${icao} ${name}, open details`,
+    tLabels:"Label all aircraft", tMap:"Background map", wxAria:(icao,name)=>`Airport weather ${icao} ${name}, open details`, wxAge:t=>`${t} h ago`,
     lhCs:"Flight", lhAl:"Airline", lhRt:"Route", lhFl:"Alt", lhNm:"NM", lhKt:"kt",
     listEmpty:"No aircraft nearby right now.", listMatchEmpty:"No match nearby.",
     help:"Help", legal:"Legal notice & privacy", close:"Close", photoAlt:"Photo of the aircraft"
@@ -2651,7 +2651,9 @@ function maybeFetchMetar(force){
   if(!force && now-metarData.lastTry<METAR_RETRY_MS) return;
   const m=metarData;
   const moved=!m.center || haversineNm(m.center.lat,m.center.lon,state.center.lat,state.center.lon)>10;
-  if(!force && !moved && now-m.ts<METAR_REFRESH_MS) return;
+  // Ist die angezeigte Meldung älter als 45 Minuten, alle 2 Minuten neu fragen statt alle 10
+  const shown=nearestAirport(), stale=shown && shown.obsTime!=null && now-shown.obsTime>45*60000;
+  if(!force && !moved && now-m.ts<(stale ? 2*60000 : METAR_REFRESH_MS)) return;
   fetchMetar();
 }
 async function fetchMetar(){
@@ -2704,7 +2706,11 @@ function renderWxLine(){
   let wind="–";
   if(d.wspd===0 && d.wgst==null) wind=TXT.calm;
   else if(d.wspd!=null) wind=`${d.wdir==="VRB"?"VRB":(d.wdir!=null?String(Math.round(d.wdir)).padStart(3,"0")+"°":"")} ${Math.round(d.wspd)}${d.wgst?"G"+Math.round(d.wgst):""} kt`.trim();
-  const parts=[wind, visText(d.visM), d.temp!=null?`${Math.round(d.temp)} °C`:null].filter(Boolean);
+  const age=st.obsTime!=null ? Date.now()-st.obsTime : null, old=age!=null && age>75*60000;
+  // Veraltete Meldung: Alter statt Temperatur, damit es sofort auffällt
+  const ageShort=ms=>{ const m=Math.round(ms/60000); return TXT.wxAge(Math.floor(m/60)+":"+String(m%60).padStart(2,"0")); };
+  const parts=old ? [wind, ageShort(age)]
+                  : [wind, visText(d.visM), d.temp!=null?`${Math.round(d.temp)} °C`:null].filter(Boolean);
   const name=aptShortName(st);
   $("wxIcao").textContent=st.icao;
   $("wxName").textContent=name.split("/")[0].trim();   // „Basel/Mulhouse“ -> „Basel“: die Zeile ist schmal
@@ -2712,7 +2718,7 @@ function renderWxLine(){
   const cat=$("wxCat");
   cat.hidden=!d.cat; cat.textContent=d.cat||"";
   cat.classList.toggle("alert", !!d.alert);
-  el.classList.toggle("old", st.obsTime!=null && Date.now()-st.obsTime>75*60000);
+  el.classList.toggle("old", old);
   el.setAttribute("aria-label", TXT.wxAria(st.icao,name));
   el.hidden=false;
 }
